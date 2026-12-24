@@ -950,8 +950,9 @@ function backPressed(){
 function showAddress(asStep,hash){
   const h=decodeURIComponent(((hash===undefined?location.hash:hash)||"").slice(1));
   const run=()=>{
-    if(byId[h]) select(h,{scroll:true,smooth:!reduce});
-    else if(h && (pageExists(h) || FOLDS[h])) pushPage(h);
+    const a=addressOf(h);
+    if(a==="style") select(h,{scroll:true,smooth:!reduce});
+    else if(a==="page") pushPage(h);
     else { while(PSTACK.length && popPage()); if(state.sel) clearSel(); }
   };
   if(asStep){ HISTMUTE=true; try{ run(); } finally { HISTMUTE=false; } }
@@ -2325,17 +2326,29 @@ function openShareSheet(btn){
 function styleURL(id){ return SITE + "#" + hashOf(id); }
 // "about" is the one hash that is not a style id
 const ABOUT_HASH="about", INSTALL_HASH="install", MODES_HASH="modes", PICKS_HASH="picks";
+// The Roots page was at #roots, which is also Roots Reggae's id and so its share link:
+// arriving on it opened the page and never the style. A style's link wins now, and the
+// page has an address no style can have.
+const ROOTS_HASH="roots-of-the-map";
 // The hashes that open a page rather than select a style. Roots and Most influential are
 // in it because the Explore panel no longer carries a row to either: the map took that
 // job back, and a page nothing links to is a page nobody can reach. The values are the
 // selectors these were back when they were folds, and nothing reads them any more.
 const FOLDS={[ABOUT_HASH]:".aboutwrap", [INSTALL_HASH]:".installwrap", [MODES_HASH]:".modelist",
-  [PICKS_HASH]:".picklist", roots:".plist", top:".plist", crate:".cratelist"};
+  [PICKS_HASH]:".picklist", [ROOTS_HASH]:".plist", top:".plist", crate:".cratelist"};
 function foldURL(hash){ return SITE + "#" + hash; }
 function openAbout(scroll,hash){
   // these two used to be folds on the root panel; they are pages now, so the hash that
   // deep-links them pushes one
   return pushPage(hash||ABOUT_HASH);
+}
+// What an address names, the same way on arrival (boot) and on back or forward
+// (showAddress): a style first, since every style's share link is its bare id, then a page.
+function addressOf(h){
+  if(!h) return "";
+  if(byId[h]) return "style";
+  if(pageExists(h) || FOLDS[h]) return "page";
+  return "";
 }
 function hashOf(key){ return encodeURIComponent(key).replace(/%3A/g,":").replace(/%2C/g,","); }
 function setHash(id){
@@ -2740,7 +2753,7 @@ function appShareBtn(){
 // where it goes and, underneath, what you get for going there, which the bare count never
 // did. Roots is not among them any more. It was a third list of styles competing with the
 // map directly above it; the roots are all still on the map, still marked, and the page
-// itself is still at #roots for anyone who had it.
+// itself is still at #roots-of-the-map for anyone who wants it (#roots is Roots Reggae's).
 function onMapSect(){
   const top=topIds();
   return sect("onmap","Explore the Atlas",
@@ -3963,7 +3976,7 @@ const PAGES_DEF={
     // that About and How to install carry: this page is something to hand to someone
     html:modeListHtml()+pageShareBtn("modes","Collections","Share the collections")}),
   picks:()=>picksPage("pete"),
-  roots:()=>({title:"Roots",
+  [ROOTS_HASH]:()=>({title:"Roots",
     lede:"Styles with nothing before them here. Everything else in the atlas descends from these.",
     html:styleRows(firstLevel(),x=>x.year<1950?x.disp:x.year)}),
   crate:()=>({title:"Your Crate",
@@ -4809,18 +4822,14 @@ function boot(){
   const RENAMED={"mode:system":"mode:speakertest"};
   let h=decodeURIComponent((location.hash||"").slice(1));
   if(RENAMED[h]){ h=RENAMED[h]; try{ history.replaceState(null,"","#"+h); }catch(e){} }
-  // a collection or a media page: the key is the hash, so it opens the page it names
-  if(/^(mode|med|crate|year):/.test(h) && pageExists(h)){
+  // the same order showAddress() uses: a style's id first, then a page whose key is the hash
+  const arrive=addressOf(h);
+  if(arrive==="style") select(h,{smooth:false});
+  else if(arrive==="page"){
     emptyPanel(); scroller.scrollLeft=0; scroller.scrollTop=0; syncPeek();
-    setOpen(true);
-    setTimeout(()=>pushPage(h),420);
+    setOpen(true);                     // the sheet is closed on a phone by default
+    setTimeout(()=>pushPage(h),420);   // after the sheet has finished opening
   }
-  else if(FOLDS[h]){
-    emptyPanel(); scroller.scrollLeft=0; scroller.scrollTop=0; syncPeek();
-    setOpen(true);                         // the sheet is closed on a phone by default
-    setTimeout(()=>openAbout(true,h),420); // after the sheet has finished opening
-  }
-  else if(byId[h]) select(h,{smooth:false});
   else {
     emptyPanel(); scroller.scrollLeft = 0; scroller.scrollTop = 0; syncPeek();
     // Opening the app lands on Explore rather than on a peek of it. The peek was right
