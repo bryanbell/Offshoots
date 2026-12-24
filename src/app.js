@@ -4314,7 +4314,10 @@ function find(t){
     // four letters before it counts, the way a style's songs do, or "you" lands here too.
     // An act on a crossing is the reason to open it, so it is worth about what a style's
     // own artist list is worth, not a rung below everything.
-    const sc = x.title.startsWith(t) ? 1.1 : x.title.includes(t) ? rank(x.title,t,2.2)
+    // a word in its name is a name hit, the way a word in a style's name is: "holly" is
+    // the name of A Holly Kind of Christmas, and at 2.2 it came in under five styles that
+    // only list a Holly among their artists. Inside a word ("ween") it stays where it was.
+    const sc = x.title.startsWith(t) ? 1.1 : x.title.includes(t) ? (wordHit(x.title,t) ? 1.15 : 2.2+MID)
       : x.who.includes(t) ? rank(x.who,t,2.4)
       // a whole title typed is as sure a sign as an act: "river" is a word in a dozen
       // places, but River the song is on one of these, and at 4.2 it fell off the list
