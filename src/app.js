@@ -1762,22 +1762,32 @@ function acrossSect(n){
   if(!xs.length) return "";
   const rows=xs.map(x=>{
     const others=x.styles.filter(s=>s!==n.id && byId[s]);
-    const links=others.map(s=>`<button type="button" class="xgo" data-go="${esc(s)}">`
-      + `${esc(byId[s].name)}<i aria-hidden="true">\u2192</i></button>`).join("");
+    // one line of small inline links rather than a tap-high button each: nine styles
+    // stacked four rows deep made every crossing as tall as a screen
+    // and four of them before "+5 more", which opens the rest in place
+    const SEP=`<span class="xsep" aria-hidden="true"> \u00b7 </span>`, SHOW=4;
+    const go=s=>`<button type="button" class="xgo" data-go="${esc(s)}">${esc(byId[s].name)}</button>`;
+    const cut=others.length>SHOW+1 ? SHOW : others.length;
+    const links=others.slice(0,cut).map(go).join(SEP)
+      + (cut<others.length
+        ? `<span class="xrest" hidden>${SEP}${others.slice(cut).map(go).join(SEP)}</span>`
+          + ` <button type="button" class="xmore" data-xmore aria-label="Show ${others.length-cut} more styles">+${others.length-cut} more</button>`
+        : "");
     const ini=initials(x.title);
     const art = x.art
       ? `<img class="xcov" src="${XPLAY_DIR}${encodeURIComponent(x.id)}${ART_EXT}" alt=""`
         + ` loading="lazy" decoding="async" data-c="${esc(x.c||"")}" data-ini="${esc(ini)}">`
       : `<span class="xcov pcovph" aria-hidden="true"${x.c?` style="--c:${esc(x.c)}"`:""}>`
         + `<b>${esc(ini)}</b></span>`;
+    // Listen is the round button the collections use, beside the title, so the row is
+    // the playlist and the button plays it, instead of a link of its own under everything
     return `<div class="xrow">${art}<div class="xtx">`
-      + `<b class="xttl">${esc(x.title)}</b>`
-      + (x.note?`<span class="xnote">${esc(x.note)}</span>`:"")
-      + (links?`<span class="xalso">Also featured in</span><span class="xlinks">${links}</span>`:"")
-      + `<a class="xopen pl" target="_blank" rel="noopener" data-lbl="Listen in"`
+      + `<div class="xhd"><b class="xttl">${esc(x.title)}</b>`
+      + `<a class="xopen pl" target="_blank" rel="noopener" data-lbl="Listen" data-short`
       + ` data-ap="${x.ap?esc("https://music.apple.com"+x.ap):""}" data-spid="${esc(x.sp||"")}" data-qb="${esc(qbPlay(x.qb||""))}" data-yt="${esc(ytPlay(x.yt||""))}"`
-      + ` data-style="${esc(x.title)}"><span class="plsvc"></span>`
-      + `<i class="xgoi" aria-hidden="true">${OPENGO}</i></a>`
+      + ` data-style="${esc(x.title)}">${HEADPH}<span class="plsvc"></span>${UPRIGHT}</a></div>`
+      + (x.note?`<span class="xnote">${esc(x.note)}</span>`:"")
+      + (links?`<p class="xlinks"><span class="xalso">Also on </span>${links}</p>`:"")
       + `</div></div>`;
   }).join("");
   return sect("across","Across Styles",
@@ -2002,6 +2012,9 @@ $("panel").addEventListener("click",e=>{
     return; }
   if(e.target.closest("#ptoggle")||e.target.closest("#grab")) return;   // the handle runs its own tap/drag logic
   const sv=e.target.closest("[data-svc]"); if(sv){ setSvc(sv.dataset.svc); return; }
+  { const xm=e.target.closest("[data-xmore]");
+    if(xm){ e.preventDefault(); const r=xm.parentNode.querySelector(".xrest");
+      if(r) r.hidden=false; const f=r&&r.querySelector(".xgo"); xm.remove(); if(f) f.focus(); return; } }
   { const sv=e.target.closest("[data-save]");
     if(sv){ e.preventDefault(); e.stopPropagation(); paintSave(sv,toggleCrate(sv.dataset.save)); return; } }
   { const ca=e.target.closest("[data-crateadd]");
