@@ -211,13 +211,13 @@ const readRules=(p)=>p.evaluate(()=>{
     // a document that is already up is a same-document navigation the app does not act on.
     await p.close();
     p=await ctx.newPage();
-    await p.goto(URL+"#roots"); await ready(p);
+    await p.goto(URL+"#roots-of-the-map"); await ready(p);
     if(open){ await raise(p); await opened(p); }
-    await onPage(p,"roots");
-    const pg=await p.$('.ppage[data-p="roots"]');
+    await onPage(p,"roots-of-the-map");
+    const pg=await p.$('.ppage[data-p="roots-of-the-map"]');
     if(pg){
-      check(name+" roots page", await readType(p,'.ppage[data-p="roots"]'),
-                                await readTaps(p,'.ppage[data-p="roots"]',TIER.tap));
+      check(name+" roots page", await readType(p,'.ppage[data-p="roots-of-the-map"]'),
+                                await readTaps(p,'.ppage[data-p="roots-of-the-map"]',TIER.tap));
     } else say(name+" roots page: opened", false), bad++;
     await p.close();
     // 3. a style panel, on a fresh page: hash navigation on a loaded page does not select

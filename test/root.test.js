@@ -374,20 +374,38 @@ async function fresh(b,vp,hash){ const p=await b.newPage({viewport:vp}); const e
 
   // ---- Roots is still a page, just not a row on the panel ----
   // Anyone who had the address keeps it, and the styles, the root classifications and
-  // the lineage behind them are all untouched. It is reached by its hash now.
-  { const rp=await fresh(b,M,"#roots");
+  // the lineage behind them are all untouched. It is reached by its hash now, which is
+  // #roots-of-the-map: #roots is Roots Reggae's share link, and a style's link wins.
+  { const rp=await fresh(b,M,"#roots-of-the-map");
     await raise(rp); await opened(rp);
-    await onPage(rp,"roots");
-    const r=await rp.evaluate(()=>{ const page=document.querySelector('.ppage[data-p="roots"]');
+    await onPage(rp,"roots-of-the-map");
+    const r=await rp.evaluate(()=>{ const page=document.querySelector('.ppage[data-p="roots-of-the-map"]');
       if(!page || page.hidden) return null;
       const items=[...page.querySelectorAll("[data-go]")].map(x=>x.dataset.go);
       return {title:(page.querySelector(".bigttl .mn")||{}).textContent, n:items.length,
         lede:!!page.querySelector(".pglede"),
         allRoots:items.every(id=>{ const row=DATA.find(d=>d[0]===id); return !!row && !(row[4]||"").trim(); })}; });
-    say("#roots still opens a page titled "+(r&&r.title), !!r && r.title==="Roots");
+    say("#roots-of-the-map opens a page titled "+(r&&r.title), !!r && r.title==="Roots");
     say("  listing "+(r&&r.n)+" styles, every one of them a root ("+ROOTCOUNT+" on the map)", !!r && r.allRoots && r.n===ROOTCOUNT);
     say("  with a line saying what they are", !!r && r.lede);
     await rp.close(); }
+  // A style's share link is its bare id, so no page may answer to one: arriving on it
+  // and going back or forward to it must both name the style.
+  { const app=require("fs").readFileSync(require("path").join(__dirname,"../src/app.js"),"utf8");
+    const consts={}; for(const m of app.matchAll(/\b([A-Z]+_HASH)="([^"]+)"/g)) consts[m[1]]=m[2];
+    const keysIn=(start)=>{ const i=app.indexOf(start), body=app.slice(i, app.indexOf("\n};",i));
+      return [...body.matchAll(/(?:^|[{,]\s*)(\[[A-Z_]+\]|[a-z][\w-]*|"[^"]+"):\s*(?:\(\)=>|"\.)/gm)]
+        .map(m=>m[1].replace(/^\[|\]$/g,"").replace(/"/g,"")).map(k=>consts[k]||k); };
+    const pages=new Set([...keysIn("const FOLDS={"), ...keysIn("const PAGES_DEF={")]);
+    say("the page addresses were found ("+pages.size+")", pages.has("roots-of-the-map") && pages.has("about"));
+    const clash=require("../src/data.js").DATA.map(d=>d[0]).filter(id=>pages.has(id));
+    say("no style id is also a page's address", clash.length===0 ? true : clash.join(", "));
+    const sp=await fresh(b,M,"#roots");
+    await until(sp,()=>!!document.querySelector("#panelBody .pttl .ptnm"));
+    const s=await sp.evaluate(()=>({name:(document.querySelector("#panelBody .pttl .ptnm")||{}).textContent||"",
+      page:!!document.querySelector('.ppage:not([hidden])[data-p="roots-of-the-map"]')}));
+    say("#roots, Roots Reggae's share link, opens "+(s.name||"nothing"), s.name==="Roots Reggae" && !s.page);
+    await sp.close(); }
 
   await p.goto(URL); await ready(p);
   // the last row goes somewhere rather than opening anything

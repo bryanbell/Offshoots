@@ -4836,6 +4836,47 @@ const MODES = [
     ["nightcore","Eurodance sped up until the singer sounds like a cartoon"],
     ["deconstructedclub","Club tracks taken apart into shards, Arca and SOPHIE"]
    ],3],
+  ["holidays","Holidays","Halloween and Christmas, from every corner of the map.",
+   "Holiday records are where styles meet: every scene made its own Christmas single and its own monster novelty, so these are listened to as playlists that cross the map, with the styles they draw from underneath.",
+   [
+    ["jazz_early","Louis Armstrong's Christmas in New Orleans, horns and all"],
+    ["swing","Ellington's Jingle Bells, and big bands swinging at the séance"],
+    ["tradpop","Peggy Lee, Julie London and Nancy Wilson singing December"],
+    ["rnb","Graveyard boogies and Johnny Otis casting a spell for Halloween"],
+    ["cool","Chet Baker's Winter Wonderland and Vince Guaraldi's Skating"],
+    ["westcoast_blues","Charles Brown's Merry Christmas Baby and Lowell Fulson's lonesome one"],
+    ["doowop","The Drifters' White Christmas and the Hollywood Flames in Frankenstein's Den"],
+    ["rocknroll","Monster hops and rockin' bones from rock and roll's first Halloweens"],
+    ["rockabilly","Ronnie Dawson's Rockin' Bones and a graveyard boogie"],
+    ["hardbop","Kenny Burrell's Little Drummer Boy and Duke Pearson's Old Fashioned Christmas"],
+    ["soul","Ray Charles's Christmas Time and Solomon Burke's Presents for Christmas"],
+    ["souljazz","Jimmy Smith and Wes Montgomery's Baby, It's Cold Outside on the organ"],
+    ["instro","The Ventures' The Bat and the Champs' Experiment in Terror"],
+    ["folkrevival","Joan Baez's Cherry Tree Carol and Odetta's Poor Little Jesus"],
+    ["surf","A Surfer's Christmas List, and a creature in the surfer's lagoon"],
+    ["motown","The Temptations' Silent Night and the Jackson 5 up on the house top"],
+    ["southern_soul","Clarence Carter's Back Door Santa and Carla Thomas's Gee Whiz, It's Christmas"],
+    ["garage","The Sonics twice: The Witch for Halloween, Don't Believe in Christmas after"],
+    ["rocksteady","Desmond Dekker's Christmas Day and the Heptones' Christmas Time Is Here"],
+    ["singer_songwriter","Joni Mitchell's River and Gordon Lightfoot's Song for a Winter's Night"],
+    ["glam","Slade's Merry Xmas Everybody and Wizzard wishing it were Christmas every day"],
+    ["roots","Jacob Miller's Natty No Santa Claus and Johnny Clarke under the mistletoe"],
+    ["powerpop","Big Star's Jesus Christ and Cheap Trick's I Want You for Christmas"],
+    ["countrypop","Dolly Parton's Hard Candy Christmas and Willie Nelson's Pretty Paper"],
+    ["punk","The Ramones not wanting to fight tonight, and the Damned's Sanity Clause"],
+    ["newwave","The Waitresses' Christmas Wrapping and the Pretenders' 2000 Miles"],
+    ["psychobilly","The Cramps and the Meteors, all werewolves and zombie dances"],
+    ["indierock","Yo La Tengo's Eight Candles and the Long Winters' Christmas With You"],
+    ["indiepop","Camera Obscura's The Blizzard and Jens Lekman's Cold Swedish Winter"],
+    ["poppunk","The Vandals' Oi to the World and the Muffs' Nothing for Me"],
+    ["slowcore","Low's Just Like Christmas, sleigh bells and all"],
+    ["altcountry","Calexico's Seasonal Shift and Jeff Tweedy's Christmas Must Be Tonight"],
+    ["americana","John Prine's Christmas in Prison and Emmylou Harris's Light of the Stable"],
+    ["indiefolk","Sufjan Stevens's Christmas in the Room and Iron & Wine's Winter Prayers"],
+    ["garage_revival","The Fuzztones for Halloween, the Hives dueling Cyndi Lauper for Christmas"],
+    ["postpunk_revival","The Killers' Don't Shoot Me Santa and the Futureheads missing the 80s"],
+    ["retro_soul","Sharon Jones's Ain't No Chimneys in the Projects and Charles Bradley's Every Day Is Christmas"]
+   ],3],
 ];
 
 // ---------- the one track a collection opens with ----------
@@ -4857,12 +4898,13 @@ const MODES = [
 const SHELVES = {
 "doing":["Doing",["focus","coding","restless","chores","cooking","garage","gaming","coffee","workout"]],
 "going":["Going",["miles","road","commute","clockout","nightdrive","wander","camping"]],
-"together":["Together",["party","houseparty","cocktails","dinner","family","together","showkid","aux","phone"]],
+"together":["Together",["party","houseparty","cocktails","dinner","family","holidays","together","showkid","aux","phone"]],
 "feeling":["Feeling",["lift","hype","burn","sit","onmind","lonely","backthen"]],
 "slowing":["Slowing Down",["morning","winddown","nightcap","meditate","sleep","cosmic","deep"]],
 };
 
 const MODEWORDS = {
+"holidays":"holiday holidays christmas xmas christmastime santa carols carol december winter festive season seasonal halloween spooky scary monster monsters october trick or treat costume party",
 "focus":"concentrate concentration study studying reading homework work deep work flow zone focused productive exam essay writing library quiet desk stressed deadline cramming",
 "coding":"programming code developer hacking debugging terminal late night programmer hacker loop hypnotic",
 "restless":"adhd focus can't focus can't concentrate concentrate zone in lock in get started procrastinating procrastination distracted scattered restless fidgety antsy bored background noise fill the air white noise task meh blah",
@@ -4905,6 +4947,13 @@ const MODEWORDS = {
 "lonely":"lonely loneliness alone isolated isolation empty apartment nobody solitude missing people quiet night company comfort house by myself lonesome keep me company",
 "curious":"new discover discovery curious curiosity explore something different obscure surprise random unknown unfamiliar rare deep cuts adventurous weird strange bored of everything stuck in a rut",
 };
+// The cross-style playlists a collection opens with, above its styles: a collection that
+// is really about one kind of record (holiday ones) has those records as playlists that
+// cross the map, and its page lists them first. Ids are XPLAY ids.
+const MODEXPLAY = {
+"holidays":["halloween","christmas_in_good_company","christmas_spirits_bright","christmas_in_the_quiet_hours","christmas_a_holly_kind_of_christmas"],
+};
+
 
 const HEADTRACK = {
   "speakertest": {
@@ -14721,4 +14770,4 @@ const PHOTO = {
 };
 
 // ---------- export tail ---------- (build.js drops everything from this line on)
-if (typeof module !== "undefined") module.exports = {FAMS, DATA, ART, DONE, PLAY, SPLAY, QPLAY, YPLAY, DESC, COVER, PTITLE, FAMSKIN, FAMMAP, MODES, SHELVES, MODEWORDS, HEADTRACK, CURRENT, AGES, HITS, POPULAR, ROSTER, SONGS, READ, ACTIVE, ROLE, PICKERS, PICKED, PHOTO, COVERART, STYLEART, XPLAY};
+if (typeof module !== "undefined") module.exports = {FAMS, DATA, ART, DONE, PLAY, SPLAY, QPLAY, YPLAY, DESC, COVER, PTITLE, FAMSKIN, FAMMAP, MODES, SHELVES, MODEWORDS, MODEXPLAY, HEADTRACK, CURRENT, AGES, HITS, POPULAR, ROSTER, SONGS, READ, ACTIVE, ROLE, PICKERS, PICKED, PHOTO, COVERART, STYLEART, XPLAY};

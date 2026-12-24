@@ -112,6 +112,15 @@ say("every age tag is on a style with a playlist, and is only bands 2, 3, 4 and 
   few(Object.entries(D.AGES).filter(([k,v])=>!set.has(k)||!(D.PLAY[k]||D.SPLAY[k])||!/^2?3?4?6?$/.test(v)||!v).map(([k])=>k)));
 say("every collection keyword list belongs to a mode",
   few(Object.keys(D.MODEWORDS||{}).filter(k=>!modeKeys.has(k))));
+// a collection that opens with cross-style playlists names a collection and playlists
+// that exist, each once
+{ const xid=new Set(D.XPLAY.map(x=>x.id));
+  say("every collection's playlists (MODEXPLAY) are real collections and real playlists",
+    few(Object.entries(D.MODEXPLAY||{}).flatMap(([k,v])=>[
+      ...(modeKeys.has(k)?[]:[k+" is not a mode"]),
+      ...(!Array.isArray(v)||!v.length?[k+" lists nothing"]:[]),
+      ...(v||[]).filter(id=>!xid.has(id)).map(id=>k+" -> "+id),
+      ...(v||[]).filter((id,i,a)=>a.indexOf(id)!==i).map(id=>k+" lists "+id+" twice")]))); }
 say("every cross-style playlist spans styles that exist",
   few(D.XPLAY.flatMap(x=>(x.styles||[]).filter(s=>!set.has(s)).map(s=>x.id+" -> "+s))));
 say("every pick is credited to a picker that exists",

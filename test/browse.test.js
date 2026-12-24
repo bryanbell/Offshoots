@@ -210,10 +210,10 @@ const state=p=>p.evaluate(()=>{
   // the mode count comes off the data, so adding a way in is not a test failure
   // every tile on the page: Right Now and the five shelves
   const MODECOUNT=await p.evaluate(()=>MODES.filter(m=>Object.values(SHELVES).some(s=>s[1].includes(m[0]))).length+Math.min(4,MODES.filter(m=>Object.values(SHELVES).some(s=>s[1].includes(m[0]))).length));
-  // #roots and #top are in this list because the panel no longer carries a row to either:
+  // #roots-of-the-map and #top are in this list because the panel no longer carries a row to either:
   // the map took that job back, and the address is the only way left in.
   for(const [hash,key,rows] of [["#install","install",0],["#about","about",0],
-      ["#modes","modes",MODECOUNT],["#roots","roots",ROOTCOUNT],["#top","top",24]]){
+      ["#modes","modes",MODECOUNT],["#roots-of-the-map","roots-of-the-map",ROOTCOUNT],["#top","top",24]]){
     const dl=await fresh(b,M,hash);
     const d=await state(dl);
     say(hash+" lands on its own page", d.key===key);

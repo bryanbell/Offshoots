@@ -465,5 +465,29 @@ const note=(k,v)=>console.log("     "+k+(v===undefined?"":": "+v));
     // no sort any more: the shelves are the order
     say("  and no sort control", await p.evaluate(()=>!document.querySelector(".ppage:not([hidden]) .msortsel")));
     await p.close(); }
+
+  // ---- a collection that opens with cross-style playlists (MODEXPLAY) ----
+  // Holidays is the holiday crossings, listed as playlists above the styles they span.
+  for(const [k,want] of Object.entries(D.MODEXPLAY||{})){
+    const p=await b.newPage({viewport:{width:390,height:844}});
+    const perr=[]; p.on("pageerror",e=>perr.push(e.message));
+    await p.goto(URL+"#modes"); await arm(p); await shown(p,"#chart .n"); await settle(p);
+    await until(p,k=>!!document.querySelector('[data-mode="'+k+'"]'),k);
+    await p.$eval('[data-mode="'+k+'"]',e=>e.click());
+    await until(p,k=>!!document.querySelector('.ppage[data-p="mode:'+k+'"]'),k); await settle(p);
+    const r=await p.evaluate(k=>{ const pg=document.querySelector('.ppage[data-p="mode:'+k+'"]');
+      const box=pg.querySelector(".modexplay"), list=pg.querySelector(".picks");
+      return {titles:box?[...box.querySelectorAll(".xttl")].map(x=>x.textContent):[],
+        listen:box?box.querySelectorAll("a.xopen[data-ap],a.xopen[data-spid]").length:0,
+        on:box?[...box.querySelectorAll(".xalso")].every(x=>x.textContent.trim()==="On"):false,
+        above:!!box && !!list && box.getBoundingClientRect().bottom<=list.getBoundingClientRect().top,
+        styles:pg.querySelectorAll(".pknm").length}; },k);
+    const titles=want.map(id=>D.XPLAY.find(x=>x.id===id).title);
+    const m=D.MODES.find(x=>x[0]===k);
+    say(m[1]+" opens with its "+want.length+" playlists, in order", String(r.titles)===String(titles) ? true : r.titles.join(" | "));
+    say("  each with a Listen button, and \"On\" before the styles it spans", r.listen===want.length && r.on);
+    say("  above its "+m[4].length+" styles", r.above && r.styles===m[4].length);
+    say("  with no script errors", perr.length===0 ? true : perr[0]);
+    await p.close(); }
   await b.close();
 })();
