@@ -3,6 +3,7 @@
   "private": true,
   "description": "Interactive map of North American music styles, for the School of Listening class.",
   "scripts": {
+    "dev": "node tools/dev.js",
     "build": "node src/build.js",
     "test": "node src/build.js && node test/run.js",
     "setup": "npm --prefix test install"

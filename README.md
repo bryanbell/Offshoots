@@ -118,6 +118,11 @@ only what is missing; nothing is written to their crate until they press it.
 node src/build.js      # writes index.html at the repo root
 ```
 
+To watch it while you work, `npm run dev` serves the app at http://localhost:8080,
+rebuilds when anything in `src/` is saved, and reloads the open tab (`PORT=3000 npm run dev`
+for another port). It needs nothing installed beyond Node. The suggestion form's submit
+runs as a Netlify function, so that one part only works on a deploy.
+
 ```
 src/head.html   CSS and markup
 src/data.js     families, styles, parents, artists, playlists, descriptions, covers, modes
