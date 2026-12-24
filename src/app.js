@@ -4232,7 +4232,8 @@ function xIndex(){
     const songs=tr.map(t=>t[1]);
     return {x, acts, songs,
       title:(x.title||"").toLowerCase(), note:(x.note||"").toLowerCase(),
-      who:acts.join(" | ").toLowerCase(), what:songs.join(" | ").toLowerCase()};
+      who:acts.join(" | ").toLowerCase(), what:songs.join(" | ").toLowerCase(),
+      exact:new Set(songs.map(s=>fold(String(s).toLowerCase())))};
   });
   return XIDX;
 }
@@ -4315,6 +4316,9 @@ function find(t){
     // own artist list is worth, not a rung below everything.
     const sc = x.title.startsWith(t) ? 1.1 : x.title.includes(t) ? rank(x.title,t,2.2)
       : x.who.includes(t) ? rank(x.who,t,2.4)
+      // a whole title typed is as sure a sign as an act: "river" is a word in a dozen
+      // places, but River the song is on one of these, and at 4.2 it fell off the list
+      : (t.length>=4 && x.exact.has(t)) ? 2.4
       : (t.length>=4 && x.what.includes(t)) ? rank(x.what,t,4.2)
       : (t.length>=4 && x.note.includes(t)) ? 6.5 : 9;
     if(sc<9) out.push({k:"cross",sc,x,ord:0});

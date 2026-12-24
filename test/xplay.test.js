@@ -60,7 +60,15 @@ const opened=async q=>{ await arm(q); await shown(q,"#chart .n"); await settle(q
   for(const x of X){
   console.log("\n\u2014 "+x.title+" \u2014");
   const read=async id=>{ const p=await ctx.newPage();
-    await p.goto(URL+"#"+id); await opened(p);
+    await p.goto(URL+"#"+id);
+    // Roots Reggae's id is "roots", which is also the Roots page's address, and arriving
+    // on #roots opens the page (root.test.js holds it to that). The style is still a
+    // style, so it is opened the way a tap on the map opens it.
+    await shown(p,"#chart .n"); await settle(p);
+    if(!(await p.$(`#chart .n.cur[data-id="${id}"]`)))
+      await p.evaluate(k=>document.querySelector(`#chart .n[data-id="${k}"]`)
+        .dispatchEvent(new MouseEvent("click",{bubbles:true})),id);
+    await opened(p);
     // A crossing is a row in Across styles now, not a second playlist row under the
     // style's own. It names the other panels it sits on instead of listing them in a line.
     const r=await p.evaluate(()=>[...document.querySelectorAll(".xrow")].map(a=>{
@@ -100,7 +108,11 @@ const opened=async q=>{ await arm(q); await shown(q,"#chart .n"); await settle(q
   const others=D.DATA.map(r=>r[0]).filter(id=>x.styles.indexOf(id)<0)
     .filter((_,i)=>i%37===0).slice(0,8);
   const stray=[];
-  for(const id of others){ const rows=await read(id); if(rows.some(r=>r.x)) stray.push(id); }
+  // this crossing's row, not any crossing's: the sample is the same for every entry, so
+  // once a second playlist rightly sat on one of those styles, every other entry was
+  // blamed for it
+  for(const id of others){ const rows=await read(id);
+    if(rows.some(r=>r.x && r.t.trim()===x.title)) stray.push(id); }
   say("  and on none of "+others.length+" styles it does not",
     stray.length===0 ? true : stray.join(", "));
 
